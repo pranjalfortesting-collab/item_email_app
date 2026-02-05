@@ -15,29 +15,31 @@ def email_last_5_invoices(item_code):
     if not invoice_items:
         frappe.throw("No Sales Invoices found")
 
+    invoice_names = list({row.parent for row in invoice_items})
+
+    invoices = frappe.get_all(
+        "Sales Invoice",
+        filters={"name": ["in", invoice_names]},
+        fields=["name", "posting_date"],
+        order_by="posting_date desc"
+    )
+
     attachments = []
-    invoice_names = set()
 
-    for row in invoice_items:
-        invoice_name = row.parent
-
-        if invoice_name in invoice_names:
-            continue
-
-        invoice_names.add(invoice_name)
-
+    for inv in invoices:
         html = frappe.get_print(
             doctype="Sales Invoice",
-            name=invoice_name,
+            name=inv.name,
             print_format="Standard"
         )
 
         pdf = get_pdf(html)
 
         attachments.append({
-            "fname": f"{invoice_name}.pdf",
+            "fname": f"{inv.name}.pdf",
             "fcontent": pdf
         })
+
     user_email = frappe.db.get_value(
         "User",
         frappe.session.user,
@@ -46,10 +48,11 @@ def email_last_5_invoices(item_code):
 
     if not user_email:
         frappe.throw("Logged-in user does not have an email set")
+
     frappe.sendmail(
-        recipients= user_email,
+        recipients=user_email,
         subject="Last 5 Sales Invoice PDFs",
         template="last_5_invoices",
-        args={"invoices": list(invoice_names)},
+        args={"invoices": invoices},
         attachments=attachments
     )

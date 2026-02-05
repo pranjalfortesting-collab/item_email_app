@@ -4,7 +4,10 @@
 
 <ul>
 {% for inv in invoices %}
-    <li>{{ inv }}</li>
+    <li>
+        <strong>{{ inv.name }}</strong> –
+        {{ inv.posting_date }}
+    </li>
 {% endfor %}
 </ul>
 
