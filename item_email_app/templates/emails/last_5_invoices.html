@@ -1,0 +1,11 @@
+<p>Hello,</p>
+
+<p>Please find attached the last 5 Sales Invoices for this item.</p>
+
+<ul>
+{% for inv in invoices %}
+    <li>{{ inv }}</li>
+{% endfor %}
+</ul>
+
+<p>Thanks</p>
